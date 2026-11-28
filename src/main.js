@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import App from './App.vue';
 import AdminPage from './AdminPage.vue';
 import AdminLogin from './AdminLogin.vue';
+import NotFound from './NotFound.vue';
 import UserPage from './UserPage.vue';
 import { authService } from './services/authService.js';
 import './styles.css';
@@ -19,7 +20,7 @@ const router = createRouter({
       meta: { requiresAdminDemoAccess: true },
     },
     { path: '/admin/:pathMatch(.*)*', redirect: '/admin' },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound },
   ],
 });
 
