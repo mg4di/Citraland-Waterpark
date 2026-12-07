@@ -56,10 +56,12 @@ WHERE NOT EXISTS (
 );
 
 -- 5. Admin Users
-INSERT INTO public.admin_users (email, full_name, role)
-VALUES ('email-akun-anda@example.com', 'Nama Admin', 'super_admin')
+-- change the values to your desired admin email, full name, phone, and role. after done runing the migrations change back to the default values
+INSERT INTO public.admin_users (email, full_name, phone, role)
+VALUES ('admin123@gmail.com', 'admin123', '081234567890', 'super_admin')
 ON CONFLICT (email) DO UPDATE
   SET full_name = EXCLUDED.full_name,
+      phone = EXCLUDED.phone,
       role = EXCLUDED.role;
 
 -- 6. Gates (ESP32)

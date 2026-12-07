@@ -15,7 +15,7 @@ import {
   getUsageStatusMeta,
 } from '../services/ticketService.js';
 import { logError } from '../utils/errorHandler.js';
-import { validateBookingForm } from '../utils/validation.js';
+import { validateBookingForm, validators } from '../utils/validation.js';
 
 export function initializeUserPage() {
   // ===== APP STATE =====
@@ -143,6 +143,21 @@ export function initializeUserPage() {
     for (const menu of profileMenus) setProfileMenuOpen(menu.key, false);
   }
 
+  async function prefillBookingProfile() {
+    const phoneInput = document.getElementById('bf-phone');
+    const userId = currentUser?.id;
+    if (!phoneInput || !userId || phoneInput.value.trim()) return;
+
+    const result = await authService.getUserProfile(userId);
+    if (!result.success) {
+      showToast(result.error, 'error');
+      return;
+    }
+    if (currentUser?.id === userId && !phoneInput.value.trim()) {
+      phoneInput.value = result.profile.phone || '';
+    }
+  }
+
   function toggleProfileMenu(type) {
     const menu = profileMenus.find((item) => item.key === type);
     if (!menu) return;
@@ -198,6 +213,7 @@ export function initializeUserPage() {
       // Page-specific init
       if (page === 'confirmation') setTimeout(createConfetti, 400);
       if (page === 'booking-details') {
+        void prefillBookingProfile();
         const nameInput = document.getElementById('bf-name');
         const emailInput = document.getElementById('bf-email');
         if (currentUser?.user_metadata?.full_name && !nameInput.value) {
@@ -1916,11 +1932,13 @@ export function initializeUserPage() {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const name = document.getElementById('register-name');
+      const phone = document.getElementById('register-phone');
       const email = document.getElementById('register-email');
       const password = document.getElementById('register-password');
       const confirmPassword = document.getElementById('register-confirm-password');
       const fields = [
         [name, 'register-name-error'],
+        [phone, 'register-phone-error'],
         [email, 'register-email-error'],
         [password, 'register-password-error'],
         [confirmPassword, 'register-confirm-password-error'],
@@ -1930,6 +1948,12 @@ export function initializeUserPage() {
       if (name.value.trim().length < 2) {
         setFieldError(name, 'register-name-error', 'Masukkan nama lengkap.');
         name.focus({ preventScroll: true });
+        return;
+      }
+      const phoneValidation = validators.phone(phone.value);
+      if (!phoneValidation.valid) {
+        setFieldError(phone, 'register-phone-error', phoneValidation.error);
+        phone.focus({ preventScroll: true });
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
@@ -1948,7 +1972,7 @@ export function initializeUserPage() {
         return;
       }
 
-      const result = await authService.register(email.value, password.value, name.value);
+      const result = await authService.register(email.value, password.value, name.value, phone.value);
       if (!result.success) {
         setFieldError(email, 'register-email-error', result.error);
         email.focus({ preventScroll: true });

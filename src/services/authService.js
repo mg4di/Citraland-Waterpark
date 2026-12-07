@@ -36,20 +36,23 @@ function passwordRecoveryRedirectUrl() {
 }
 
 export const authService = {
-  async register(email, password, fullName) {
+  async register(email, password, fullName, phone) {
     const normalizedEmail = validators.sanitize(email).toLowerCase();
     const normalizedName = validators.sanitize(fullName);
     if (!normalizedName) return { success: false, error: 'Nama lengkap wajib diisi' };
     const emailValidation = validators.email(normalizedEmail);
     if (!emailValidation.valid) return { success: false, error: emailValidation.error };
+    const phoneValidation = validators.phone(phone);
+    if (!phoneValidation.valid) return { success: false, error: phoneValidation.error };
     const passwordValidation = validators.password(password);
     if (!passwordValidation.valid) return { success: false, error: passwordValidation.error };
+    const normalizedPhone = String(phone).replace(/[\s-]/g, '');
 
     try {
       const { data, error } = await getSupabaseClient().auth.signUp({
         email: normalizedEmail,
         password,
-        options: { data: { full_name: normalizedName } },
+        options: { data: { full_name: normalizedName, phone: normalizedPhone } },
       });
       if (error) return failure(error, 'User registration');
       if (!data.user) return { success: false, error: 'Gagal membuat akun. Silakan coba lagi.' };
@@ -273,6 +276,22 @@ export const authService = {
     }
   },
 
+  async getUserProfile(userId) {
+    if (!userId) return { success: false, error: 'Sesi pengguna tidak ditemukan.' };
+    try {
+      const { data, error } = await getSupabaseClient()
+        .from('users')
+        .select('full_name, phone')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) return failure(error, 'Get user profile');
+      if (!data) return { success: false, error: 'Profil akun tidak ditemukan.' };
+      return { success: true, profile: data };
+    } catch (error) {
+      return failure(error, 'Get user profile');
+    }
+  },
+
   async ensureActiveSession() {
     try {
       const supabase = getSupabaseClient();
@@ -333,12 +352,10 @@ export const authService = {
       if (authError || !authData.user?.email) {
         return { success: false, error: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
       }
-      const { data, error } = await supabase
-        .from('admin_users')
-        .update({ full_name: name, phone: normalizedPhone || null })
-        .eq('email', authData.user.email.toLowerCase())
-        .select('full_name, phone, role')
-        .single();
+      const { data, error } = await supabase.rpc('update_admin_profile', {
+        p_full_name: name,
+        p_phone: normalizedPhone || null,
+      });
       if (error) return failure(error, 'Update admin profile');
       return { success: true, admin: data };
     } catch (error) {

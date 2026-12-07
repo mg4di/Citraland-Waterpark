@@ -2,7 +2,7 @@
 -- and manual check-in. Timezone for all business-date logic is Asia/Makassar.
 
 -- ---------------------------------------------------------------------------
--- 1. Admin profile: phone + self-service update
+-- 1. Profile synchronization and admin self-service updates
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.admin_users
   ADD COLUMN IF NOT EXISTS phone text;
@@ -14,6 +14,75 @@ CREATE POLICY "Admins can update own admin profile" ON public.admin_users
   WITH CHECK (lower(email) = lower((SELECT auth.jwt() ->> 'email')));
 
 GRANT UPDATE (full_name, phone) ON public.admin_users TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.update_admin_profile(
+  p_full_name text,
+  p_phone text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+DECLARE
+  v_updated_count integer;
+  v_admin public.admin_users%ROWTYPE;
+BEGIN
+  UPDATE public.users AS u
+  SET full_name = p_full_name,
+      phone = p_phone
+  WHERE u.user_id = auth.uid();
+
+  GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+  IF v_updated_count <> 1 THEN
+    RAISE EXCEPTION 'User profile not found for the current admin.'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  UPDATE public.admin_users AS a
+  SET full_name = p_full_name,
+      phone = p_phone
+  WHERE lower(a.email) = lower(auth.jwt() ->> 'email')
+  RETURNING a.* INTO v_admin;
+
+  GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+  IF v_updated_count <> 1 THEN
+    RAISE EXCEPTION 'Admin profile not found for the current user.'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'full_name', v_admin.full_name,
+    'phone', v_admin.phone,
+    'role', v_admin.role
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.update_admin_profile(text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.update_admin_profile(text, text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.create_user_profile()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.email IS NOT NULL THEN
+    INSERT INTO public.users (user_id, email, full_name, phone)
+    VALUES (
+      NEW.id,
+      NEW.email,
+      coalesce(nullif(trim(NEW.raw_user_meta_data ->> 'full_name'), ''), NEW.email),
+      nullif(trim(NEW.raw_user_meta_data ->> 'phone'), '')
+    )
+    ON CONFLICT (user_id) DO UPDATE
+      SET email = EXCLUDED.email;
+  END IF;
+  RETURN NEW;
+END;
+$$;
 
 -- Admin dapat mengubah status pengunjung (aktif/nonaktif).
 GRANT UPDATE (status) ON public.users TO authenticated;

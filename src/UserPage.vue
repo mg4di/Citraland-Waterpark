@@ -856,6 +856,30 @@ onBeforeUnmount(() => disposeHomeGsap?.());
                   <p id="register-name-error" class="mt-2 hidden text-xs font-medium text-rose-600" role="alert"></p>
                 </div>
                 <div class="mt-4 animate-fade-in-up delay-200">
+                  <label for="register-phone" class="mb-2 block text-sm font-bold text-slate-700"
+                    >Nomor telepon</label
+                  >
+                  <div class="relative">
+                    <iconify-icon
+                      icon="lucide:phone"
+                      class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                    ></iconify-icon
+                    ><input
+                      id="register-phone"
+                      aria-describedby="register-phone-error"
+                      aria-invalid="false"
+                      name="phone"
+                      type="tel"
+                      required
+                      inputmode="tel"
+                      autocomplete="tel"
+                      placeholder="08xxxxxxxxxx"
+                      class="input-field h-[50px] w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-base outline-none placeholder:text-slate-500"
+                    />
+                  </div>
+                  <p id="register-phone-error" class="mt-2 hidden text-xs font-medium text-rose-600" role="alert"></p>
+                </div>
+                <div class="mt-4 animate-fade-in-up delay-300">
                   <label for="register-email" class="mb-2 block text-sm font-bold text-slate-700"
                     >Alamat email</label
                   >
@@ -877,7 +901,7 @@ onBeforeUnmount(() => disposeHomeGsap?.());
                   </div>
                   <p id="register-email-error" class="mt-2 hidden text-xs font-medium text-rose-600" role="alert"></p>
                 </div>
-                <div class="mt-4 animate-fade-in-up delay-300">
+                <div class="mt-4 animate-fade-in-up delay-400">
                   <label for="register-password" class="mb-2 block text-sm font-bold text-slate-700"
                     >Kata sandi</label
                   >
@@ -908,7 +932,7 @@ onBeforeUnmount(() => disposeHomeGsap?.());
                   </div>
                   <p id="register-password-error" class="mt-2 hidden text-xs font-medium text-rose-600" role="alert"></p>
                 </div>
-                <div class="mt-4 animate-fade-in-up delay-400">
+                <div class="mt-4 animate-fade-in-up delay-500">
                   <label
                     for="register-confirm-password"
                     class="mb-2 block text-sm font-bold text-slate-700"
