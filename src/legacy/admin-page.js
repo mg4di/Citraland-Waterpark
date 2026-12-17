@@ -789,7 +789,7 @@ export function initializeAdminPage(onLogout = () => window.location.assign('/ad
         : '';
       const actions =
         b.status === 'cancelled'
-          ? '<span class="px-2 text-xs font-semibold text-slate-500">Riwayat</span>'
+          ? `<span class="px-2 text-xs font-semibold text-slate-500">Riwayat</span><button class="delete-booking rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-500" aria-label="Hapus booking ${escapeHtml(b.id)}" data-id="${escapeHtml(b.id)}"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>`
           : `${checkinBtn}<button class="delete-booking rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-500" aria-label="Hapus booking ${escapeHtml(b.id)}" data-id="${escapeHtml(b.id)}"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>`;
       const checkinCell = b.checkedInAt
         ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700"><iconify-icon icon="lucide:check"></iconify-icon>${escapeHtml(b.checkInLabel)}</span>`

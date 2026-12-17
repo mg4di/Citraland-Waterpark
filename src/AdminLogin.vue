@@ -143,7 +143,7 @@ async function enterAdmin() {
                   v-model="email"
                   type="email"
                   autocomplete="username"
-                  placeholder="admin@bluehaven.id"
+                  placeholder="admin@admin.com"
                   class="input-field h-[52px] w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-base outline-none placeholder:text-slate-500"
                 />
               </div>
