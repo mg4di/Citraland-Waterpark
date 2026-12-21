@@ -1410,22 +1410,13 @@ export function initializeUserPage() {
     return article;
   }
 
-  function getFilteredHistory() {
-    const filter = appState.ticketHistoryFilter;
+  function getFilteredHistory(filter = appState.ticketHistoryFilter) {
     if (filter === 'all') return appState.ticketHistory;
-    if (filter === 'used') {
-      return appState.ticketHistory.filter((booking) => {
-        const usage = getUsageStatusMeta(booking);
-        return usage.label === 'Sudah digunakan' || usage.label === 'Kedaluwarsa';
-      });
+    if (filter === 'paid') {
+      return appState.ticketHistory.filter((booking) => booking.payment_status === 'paid');
     }
-    if (filter === 'cancelled') {
-      // Tiket yang pembayarannya dibatalkan dan belum pernah aktif/dipakai.
-      return appState.ticketHistory.filter(
-        (booking) =>
-          booking.payment_status === 'cancelled' &&
-          getUsageStatusMeta(booking).label === 'Belum aktif',
-      );
+    if (filter === 'used') {
+      return appState.ticketHistory.filter((booking) => Boolean(booking.checked_in_at));
     }
     return appState.ticketHistory.filter((booking) => getBookingDisplayStatus(booking) === filter);
   }
@@ -1438,6 +1429,12 @@ export function initializeUserPage() {
     if (!list) return;
     loading?.classList.add('hidden');
     error?.classList.add('hidden');
+    document.querySelectorAll('.history-filter').forEach((button) => {
+      const count = button.querySelector('[data-filter-count]');
+      if (count) {
+        count.textContent = getFilteredHistory(button.dataset.filter).length.toLocaleString('id-ID');
+      }
+    });
     const bookings = getFilteredHistory();
     list.replaceChildren();
     if (!bookings.length) {
@@ -1687,12 +1684,20 @@ export function initializeUserPage() {
     appState.ticketHistoryFilter = filter;
     document.querySelectorAll('.history-filter').forEach((button) => {
       const active = button.dataset.filter === filter;
+      button.setAttribute('aria-pressed', String(active));
       button.classList.toggle('bg-pool', active);
       button.classList.toggle('text-white', active);
       button.classList.toggle('border', !active);
       button.classList.toggle('border-slate-200', !active);
       button.classList.toggle('bg-white', !active);
       button.classList.toggle('text-slate-600', !active);
+      button.classList.toggle('hover:border-ocean', !active);
+      button.classList.toggle('hover:text-pool', !active);
+      const count = button.querySelector('[data-filter-count]');
+      count?.classList.toggle('bg-white/15', active);
+      count?.classList.toggle('text-white', active);
+      count?.classList.toggle('bg-slate-100', !active);
+      count?.classList.toggle('text-slate-600', !active);
     });
     renderTicketHistory();
   }

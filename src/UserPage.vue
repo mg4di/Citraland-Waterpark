@@ -2453,37 +2453,67 @@ onBeforeUnmount(() => disposeHomeGsap?.());
             <button
               type="button"
               data-filter="all"
-              class="history-filter rounded-full bg-pool px-4 py-2 text-xs font-bold text-white transition"
+              aria-pressed="true"
+              class="history-filter inline-flex min-h-10 items-center gap-2 rounded-full bg-pool px-4 py-2.5 text-sm font-bold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
             >
               Semua
+              <span
+                data-filter-count
+                class="history-filter-count inline-flex min-w-7 justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold tabular-nums text-white"
+                >0</span
+              >
             </button>
             <button
               type="button"
               data-filter="paid"
-              class="history-filter rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-ocean hover:text-pool"
+              aria-pressed="false"
+              class="history-filter inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-ocean hover:text-pool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
             >
               Sudah dibayar
+              <span
+                data-filter-count
+                class="history-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                >0</span
+              >
             </button>
             <button
               type="button"
               data-filter="pending"
-              class="history-filter rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-ocean hover:text-pool"
+              aria-pressed="false"
+              class="history-filter inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-ocean hover:text-pool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
             >
               Menunggu
+              <span
+                data-filter-count
+                class="history-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                >0</span
+              >
             </button>
             <button
               type="button"
               data-filter="cancelled"
-              class="history-filter rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-ocean hover:text-pool"
+              aria-pressed="false"
+              class="history-filter inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-ocean hover:text-pool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
             >
               Dibatalkan
+              <span
+                data-filter-count
+                class="history-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                >0</span
+              >
             </button>
             <button
               type="button"
               data-filter="used"
-              class="history-filter rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-ocean hover:text-pool"
+              aria-pressed="false"
+              class="history-filter inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-ocean hover:text-pool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
             >
               Sudah digunakan
+              <span
+                data-filter-count
+                class="history-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                >0</span
+              >
             </button>
           </div>
         </div>
