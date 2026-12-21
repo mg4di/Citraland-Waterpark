@@ -316,36 +316,51 @@ onBeforeUnmount(() => cleanup?.());
               <div class="flex flex-wrap gap-2" id="bk-status-filters">
                 <button
                   data-status="all"
-                  class="bk-filter rounded-xl bg-pool px-4 py-2.5 text-sm font-bold text-white"
+                  aria-pressed="true"
+                  class="bk-filter inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white transition-colors"
                 >
-                  All <span class="ml-1 text-seafoam" id="bk-c-all">—</span>
+                  All
+                  <span
+                    class="bk-filter-count inline-flex min-w-7 justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold tabular-nums text-white"
+                    id="bk-c-all"
+                    >—</span
+                  >
                 </button>
                 <button
                   data-status="paid"
-                  class="bk-filter rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-lagoon hover:text-pool"
+                  aria-pressed="false"
+                  class="bk-filter inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-lagoon hover:text-pool"
                 >
-                  Paid <span class="ml-1 text-slate-500" id="bk-c-conf">0</span>
+                  Paid
+                  <span
+                    class="bk-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                    id="bk-c-paid"
+                    >0</span
+                  >
                 </button>
                 <button
                   data-status="pending"
-                  class="bk-filter rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-seafoam"
+                  aria-pressed="false"
+                  class="bk-filter inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-lagoon hover:text-pool"
                 >
                   Pending
-                  <span class="ml-1 text-slate-500" id="bk-c-comp">0</span>
-                </button>
-                <button
-                  data-status="failed"
-                  class="bk-filter rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                >
-                  Failed
-                  <span class="ml-1 text-slate-500" id="bk-c-failed">0</span>
+                  <span
+                    class="bk-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                    id="bk-c-pending"
+                    >0</span
+                  >
                 </button>
                 <button
                   data-status="cancelled"
-                  class="bk-filter rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                  aria-pressed="false"
+                  class="bk-filter inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-lagoon hover:text-pool"
                 >
                   Cancelled
-                  <span class="ml-1 text-slate-500" id="bk-c-canc">0</span>
+                  <span
+                    class="bk-filter-count inline-flex min-w-7 justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600"
+                    id="bk-c-cancelled"
+                    >0</span
+                  >
                 </button>
               </div>
               <div class="relative">

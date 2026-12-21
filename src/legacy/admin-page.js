@@ -502,7 +502,6 @@ export function initializeAdminPage(onLogout = () => window.location.assign('/ad
       await bookingService.expireUnusedBookings();
     }
     const result = await bookingService.getAllBookings({
-      status: bkFilter,
       searchTerm: bkSearch,
       page: 1,
       pageSize: 1000,
@@ -750,15 +749,15 @@ export function initializeAdminPage(onLogout = () => window.location.assign('/ad
   function renderBookings() {
     const filtered = getFilteredBookings();
     const total = bookings.length;
-    const counts = { all: total, paid: 0, pending: 0, failed: 0, cancelled: 0, refunded: 0 };
+    const counts = { all: total, paid: 0, pending: 0, cancelled: 0, refunded: 0 };
     bookings.forEach((b) => {
       if (Object.hasOwn(counts, b.status)) counts[b.status]++;
     });
-    document.getElementById('bk-c-all').textContent = counts.all;
-    document.getElementById('bk-c-conf').textContent = counts.paid;
-    document.getElementById('bk-c-comp').textContent = counts.pending;
-    document.getElementById('bk-c-failed').textContent = counts.failed;
-    document.getElementById('bk-c-canc').textContent = counts.cancelled;
+    const formatCount = (count) => count.toLocaleString('id-ID');
+    document.getElementById('bk-c-all').textContent = formatCount(counts.all);
+    document.getElementById('bk-c-paid').textContent = formatCount(counts.paid);
+    document.getElementById('bk-c-pending').textContent = formatCount(counts.pending);
+    document.getElementById('bk-c-cancelled').textContent = formatCount(counts.cancelled);
     document.getElementById('bk-stat-total').textContent = counts.all;
     document.getElementById('bk-stat-confirmed').textContent = counts.paid;
     document.getElementById('bk-stat-cancelled').textContent = counts.cancelled;
@@ -865,16 +864,29 @@ export function initializeAdminPage(onLogout = () => window.location.assign('/ad
     document.getElementById('delete-modal').classList.add('show');
   };
 
+  function updateBookingFilterStyles() {
+    document.querySelectorAll('.bk-filter').forEach((btn) => {
+      const active = btn.dataset.status === bkFilter;
+      btn.className = `bk-filter inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm transition-colors ${
+        active
+          ? 'bg-pool font-bold text-white'
+          : 'font-semibold text-slate-600 hover:bg-lagoon hover:text-pool'
+      }`;
+      btn.setAttribute('aria-pressed', String(active));
+      const count = btn.querySelector('.bk-filter-count');
+      count.className = `bk-filter-count inline-flex min-w-7 justify-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+        active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'
+      }`;
+    });
+  }
+
+  updateBookingFilterStyles();
   document.querySelectorAll('.bk-filter').forEach((btn) => {
     btn.addEventListener('click', () => {
       bkFilter = btn.dataset.status;
       bkPage = 1;
-      document.querySelectorAll('.bk-filter').forEach((x) => {
-        x.className =
-          'bk-filter rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-lagoon hover:text-pool';
-      });
-      btn.className = 'bk-filter rounded-xl bg-pool px-4 py-2.5 text-sm font-bold text-white';
-      loadBookings();
+      updateBookingFilterStyles();
+      renderBookings();
     });
   });
   let bookingSearchTimer;
