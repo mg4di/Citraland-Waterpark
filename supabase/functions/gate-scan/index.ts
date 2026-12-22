@@ -42,9 +42,29 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: 'code is required' }, 400);
     }
 
+    let scannedCode = payload.code.trim();
+    const shortQrMatch = scannedCode.match(/^(BH-[A-Z0-9]{6})(?:\|(\d{4}-\d{2}-\d{2}))?$/);
+    if (shortQrMatch) {
+      const [, bookingCode, qrVisitDate] = shortQrMatch;
+      const { data: booking, error: bookingError } = await supabase
+        .from('bookings')
+        .select('booking_code, visit_date, total_amount')
+        .eq('booking_code', bookingCode)
+        .maybeSingle();
+
+      if (bookingError) {
+        console.error('Booking lookup failed:', bookingError);
+        return jsonResponse({ error: 'Could not process scan' }, 500);
+      }
+
+      scannedCode = booking
+        ? `CITRALAND|${booking.booking_code}|${qrVisitDate ?? booking.visit_date}|ticket:0|${Math.round(Number(booking.total_amount))}`
+        : `CITRALAND|${bookingCode}|${qrVisitDate ?? ''}||0`;
+    }
+
     const { data, error } = await supabase.rpc('process_gate_scan', {
       p_gate_id: gate.gate_id,
-      p_scanned_code: payload.code,
+      p_scanned_code: scannedCode,
     });
     if (error) {
       console.error('process_gate_scan failed:', error);
