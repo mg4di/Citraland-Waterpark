@@ -108,15 +108,10 @@ export function getUsageStatusMeta(booking) {
 }
 
 export function buildQrPayload(booking) {
-  const lines = getTicketLines(booking);
-  const ticketPart = lines.map((line) => `${line.type}:${line.quantity}`).join('+') || 'ticket:0';
-  return [
-    'CITRALAND',
-    booking?.booking_code ?? '',
-    booking?.visit_date ?? '',
-    ticketPart,
-    Math.round(Number(booking?.total_amount ?? 0)),
-  ].join('|');
+  return [booking?.booking_code, booking?.visit_date]
+    .map((value) => String(value ?? '').trim())
+    .filter(Boolean)
+    .join('|');
 }
 
 export async function generateQrDataUrl(booking) {
