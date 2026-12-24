@@ -8,18 +8,15 @@ const window = globalThis.window;
 const gallery = ref(waterparkGalleryImages.map((image) => ({ ...image })));
 
 function updateGallery(images) {
-  const curated = (images ?? []).filter((image) => {
-    const text = `${image.caption ?? ''} ${image.image_url ?? ''}`.toLowerCase();
-    return !/(uhdpaper|wallpaper|harbor-cats|mimi|kucing)/.test(text);
-  });
-  if (!curated.length) {
+  const publishedImages = images ?? [];
+  if (!publishedImages.length) {
     gallery.value = waterparkGalleryImages.map((image) => ({ ...image }));
     activeIndex.value = 0;
     requestAnimationFrame(updateActiveIndex);
     return;
   }
 
-  gallery.value = curated.map((image) => {
+  gallery.value = publishedImages.map((image) => {
     const localImage = waterparkGalleryImages.find(
       (item) => item.caption === image.caption || item.src === image.image_url,
     );
